@@ -66,35 +66,7 @@ local diagnostic_opts = {
 }
 vim.diagnostic.config(diagnostic_opts)
 
--- LSP
-vim.lsp.config("lua_ls", {
-	cmd = { "lua-language-server" },
-	filetypes = { "lua" },
-	settings = {
-		Lua = {
-			runtime = {
-				version = "LuaJIT",
-			},
-			workspace = {
-				library = { vim.env.VIMRUNTIME },
-			},
-		},
-		telemetry = {
-			enable = false,
-		},
-	},
-})
-vim.lsp.config("nil_ls", {
-	settings = {
-		["nil"] = {
-			nix = {
-				flake = {
-					autoArchive = true,
-				},
-			},
-		},
-	},
-})
+-- LSP (per-server settings live in lsp/)
 vim.lsp.enable({ "lua_ls", "rust_analyzer", "nil_ls" })
 
 -- Autocommands
