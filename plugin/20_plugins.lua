@@ -18,7 +18,6 @@ add({
 	gh("karb94/neoscroll.nvim"),
 
 	gh("folke/snacks.nvim"),
-	gh("diogo464/hotreload.nvim"),
 
 	gh("nvim-mini/mini.icons"),
 	gh("nvim-mini/mini.files"),
@@ -84,8 +83,6 @@ require("lualine").setup({
 	},
 })
 
----@diagnostic disable-next-line
-require("hotreload").setup()
 require("gitsigns").setup()
 
 require("neoscroll").setup({
@@ -138,8 +135,7 @@ vim.api.nvim_create_autocmd("User", {
 		end, { buffer = buf })
 
 		local buf = args.data.buf_id
-		vim.keymap.set("n", "j", function()
-			local last = vim.fn.line("$")
+		vim.keymap.set("n", "j", function() local last = vim.fn.line("$")
 			vim.cmd(vim.fn.line(".") == last and "normal! gg" or "normal! j")
 		end, { buffer = buf })
 		vim.keymap.set("n", "k", function()
