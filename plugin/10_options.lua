@@ -6,13 +6,14 @@ vim.o.signcolumn = "yes:1"
 vim.o.mousescroll = "ver:2,hor:6"
 -- vim.o.wrap = false
 vim.o.wrap = true
-
+vim.o.autoread = true
 vim.o.spell = true
 vim.o.spelllang = "en_us"
 
 vim.o.clipboard = "unnamedplus"
 vim.o.confirm = true
 vim.o.tabstop = 2
+vim.o.softtabstop = 2
 vim.o.shiftwidth = 2
 vim.o.smoothscroll = true
 vim.o.linebreak = true
@@ -68,13 +69,14 @@ vim.diagnostic.config(diagnostic_opts)
 -- LSP
 vim.lsp.config("lua_ls", {
 	cmd = { "lua-language-server" },
+	filetypes = { "lua" },
 	settings = {
 		Lua = {
 			runtime = {
 				version = "LuaJIT",
 			},
 			workspace = {
-				library = vim.api.nvim_get_runtime_file("", true),
+				library = { vim.env.VIMRUNTIME },
 			},
 		},
 		telemetry = {
