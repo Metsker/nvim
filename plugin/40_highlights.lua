@@ -1,35 +1,16 @@
--- TOML puts keys, headers, "=" and brackets on two highlight groups, so a config file
--- reads as one flat color. Pull them apart, taking the colors from the active base16
--- palette so a regenerated theme keeps them in step.
-local ok, base16 = pcall(require, "base16-colorscheme")
-if not ok then
-	return
-end
-
+-- TOML's own queries leave keys, headers and punctuation on two groups, so a config file
+-- reads as one flat color. Point the captures at the groups the dosini syntax already uses
+-- for mango's .conf files - Type for a key, String for a value, Special for a section
+-- header - so both file types look alike and follow the colorscheme on their own.
 local function toml()
-	local c = base16.colors
-	if not c then
-		return
+	local function link(group, target)
+		vim.api.nvim_set_hl(0, group, { link = target })
 	end
-	local set = vim.api.nvim_set_hl
-	set(0, "@type.toml", { fg = c.base08, bold = true })
-	set(0, "@punctuation.special.toml", { fg = c.base08 })
-	set(0, "@property.toml", { fg = c.base0D })
-	set(0, "@string.toml", { fg = c.base0A })
-	set(0, "@operator.toml", { fg = c.base03 })
-	set(0, "@punctuation.bracket.toml", { fg = c.base03 })
-	set(0, "@punctuation.delimiter.toml", { fg = c.base03 })
-end
-
--- base16 fires no ColorScheme event, and matugen re-runs its setup on SIGUSR1, so hook the
--- setup itself; the autocmd is only there for a plain :colorscheme.
-if not base16._toml_wrapped then
-	base16._toml_wrapped = true
-	local orig = base16.setup
-	base16.setup = function(...)
-		orig(...)
-		toml()
-	end
+	link("@property.toml", "Type")
+	link("@string.toml", "String")
+	link("@type.toml", "Special")
+	link("@punctuation.special.toml", "Special")
+	link("@punctuation.delimiter.toml", "Delimiter")
 end
 
 toml()
