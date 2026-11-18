@@ -31,7 +31,20 @@ add({
 	gh("lewis6991/gitsigns.nvim"),
 
 	gh("mrsobakin/multilayout.nvim"),
+	gh("Wansmer/langmapper.nvim"),
 })
+
+-- langmap never reaches mappings on multibyte keys, so langmapper mirrors each one onto ru.
+-- It reads the langmap multilayout sets, and must wrap the keymap API before any plugin maps.
+require("multilayout").setup({
+	layouts = {
+		ru = "ru",
+	},
+	use_libukb = false,
+})
+require("langmapper").setup()
+-- Hide the ru twins from keymap listings, so mini.clue does not show every entry twice.
+require("langmapper").hack_get_keymap()
 
 local ts_parsers = {
 	-- languages

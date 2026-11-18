@@ -21,6 +21,10 @@
       "rev": "c0862d382a35b7b45757d8d151a6a634c09bf3ce",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
+    "langmapper.nvim": {
+      "rev": "a7b3e66d1ed624c7ebda6b652993a37797830298",
+      "src": "https://github.com/Wansmer/langmapper.nvim"
+    },
     "lualine.nvim": {
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
       "src": "https://github.com/nvim-lualine/lualine.nvim"

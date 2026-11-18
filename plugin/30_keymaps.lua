@@ -215,15 +215,10 @@ vim.api.nvim_set_keymap(
 vim.api.nvim_set_keymap("n", "<leader>tl", ":tabnext<CR>", { desc = "Select next tab" })
 vim.api.nvim_set_keymap("n", "<leader>th", ":tabprevious<CR>", { desc = "Select previous tab" })
 
----
-require("multilayout").setup({
-	layouts = {
-		ru = "ru",
-	},
-	use_libukb = false,
+-- Built-in and vimscript maps predate langmapper's keymap wrapper, so mirror them once everything has loaded.
+vim.api.nvim_create_autocmd("VimEnter", {
+	once = true,
+	callback = function()
+		require("langmapper").automapping({ global = true, buffer = false })
+	end,
 })
--- langmap skips Ctrl chords, and the kitty keyboard protocol delivers them as <C-ц>, so alias each one.
-local ru_keys, us_keys = vim.fn.split("йцукенгшщзхъфывапролджэячсмитьбю", "\\zs"), "qwertyuiop[]asdfghjkl;'zxcvbnm,."
-for i, key in ipairs(ru_keys) do
-	set({ "n", "x", "s", "o", "i", "c", "t" }, "<C-" .. key .. ">", "<C-" .. us_keys:sub(i, i) .. ">", { remap = true })
-end
