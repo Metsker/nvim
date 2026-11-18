@@ -127,6 +127,7 @@ vim.api.nvim_create_autocmd("User", {
 	pattern = "MiniFilesBufferCreate",
 	callback = function(args)
 		local MiniFiles = require("mini.files")
+		local buf = args.data.buf_id
 		vim.keymap.set("n", "<CR>", function()
 			MiniFiles.go_in({ close_on_file = true })
 		end, { buffer = buf })
@@ -134,7 +135,6 @@ vim.api.nvim_create_autocmd("User", {
 			MiniFiles.close()
 		end, { buffer = buf })
 
-		local buf = args.data.buf_id
 		vim.keymap.set("n", "j", function() local last = vim.fn.line("$")
 			vim.cmd(vim.fn.line(".") == last and "normal! gg" or "normal! j")
 		end, { buffer = buf })
