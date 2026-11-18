@@ -222,4 +222,8 @@ require("multilayout").setup({
 	},
 	use_libukb = false,
 })
--- require("langmapper").setup()
+-- langmap skips Ctrl chords, and the kitty keyboard protocol delivers them as <C-ц>, so alias each one.
+local ru_keys, us_keys = vim.fn.split("йцукенгшщзхъфывапролджэячсмитьбю", "\\zs"), "qwertyuiop[]asdfghjkl;'zxcvbnm,."
+for i, key in ipairs(ru_keys) do
+	set({ "n", "x", "s", "o", "i", "c", "t" }, "<C-" .. key .. ">", "<C-" .. us_keys:sub(i, i) .. ">", { remap = true })
+end
