@@ -21,10 +21,6 @@
       "rev": "c0862d382a35b7b45757d8d151a6a634c09bf3ce",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
-    "langmapper.nvim": {
-      "rev": "a7b3e66d1ed624c7ebda6b652993a37797830298",
-      "src": "https://github.com/Wansmer/langmapper.nvim"
-    },
     "lualine.nvim": {
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
       "src": "https://github.com/nvim-lualine/lualine.nvim"
@@ -60,10 +56,6 @@
     "mini.surround": {
       "rev": "c17f9e2b2d685376b8ae7bb2cd8bb51dc7cd6d98",
       "src": "https://github.com/nvim-mini/mini.surround"
-    },
-    "multilayout.nvim": {
-      "rev": "105f22f6329f19a1824f58774d1899f2a69a5e77",
-      "src": "https://github.com/mrsobakin/multilayout.nvim"
     },
     "neoscroll.nvim": {
       "rev": "c8d29979cb0cb3a2437a8e0ae683fd82f340d3b8",

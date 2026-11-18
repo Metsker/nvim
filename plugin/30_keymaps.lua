@@ -120,11 +120,3 @@ vim.api.nvim_set_keymap(
 
 vim.api.nvim_set_keymap("n", "<leader>tl", ":tabnext<CR>", { desc = "Select next tab" })
 vim.api.nvim_set_keymap("n", "<leader>th", ":tabprevious<CR>", { desc = "Select previous tab" })
-
--- Built-in and vimscript maps predate langmapper's keymap wrapper, so mirror them once everything has loaded.
-vim.api.nvim_create_autocmd("VimEnter", {
-	once = true,
-	callback = function()
-		require("langmapper").automapping({ global = true, buffer = false })
-	end,
-})
