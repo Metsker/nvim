@@ -1,73 +1,6 @@
 local set = vim.keymap.set
-
--- Bottom split stays open so crash output remains visible; next run enews + drops old term buffer.
-local RUN_TERM_HEIGHT = 10
-local RUN_TERM_SHRINK_HEIGHT = 1
-local run_in_terminal_state = { win = nil, buf = nil, is_shrunk = false }
-
--- shrink_on_close: if true, window height is reduced on exit; next run expands again.
--- on_exit always: if the run terminal is still the active window, focus the previous (last) window.
-local function run_in_terminal(cmd, shrink_on_close)
-	local s = run_in_terminal_state
-	local function after_term()
-		local buf = vim.api.nvim_get_current_buf()
-		vim.bo[buf].bufhidden = "wipe"
-		vim.bo[buf].buflisted = false
-		return buf
-	end
-	local function start_job()
-		local run_win = s.win
-		local function focus_previous_if_terminal_active()
-			if not vim.api.nvim_win_is_valid(run_win) or vim.api.nvim_get_current_win() ~= run_win then
-				return
-			end
-			local prev_id = vim.fn.win_getid(vim.fn.winnr("#"))
-			if prev_id > 0 and prev_id ~= run_win then
-				pcall(vim.api.nvim_set_current_win, prev_id)
-			end
-		end
-		vim.fn.jobstart({ "sh", "-c", cmd }, {
-			term = true,
-			on_exit = function()
-				vim.schedule(function()
-					if not vim.api.nvim_win_is_valid(run_win) then
-						return
-					end
-					if shrink_on_close then
-						pcall(vim.api.nvim_win_set_height, run_win, RUN_TERM_SHRINK_HEIGHT)
-						s.is_shrunk = true
-					end
-					focus_previous_if_terminal_active()
-				end)
-			end,
-		})
-		s.buf = after_term()
-	end
-
-	if s.win and vim.api.nvim_win_is_valid(s.win) then
-		vim.api.nvim_set_current_win(s.win)
-		if s.is_shrunk then
-			pcall(vim.api.nvim_win_set_height, s.win, RUN_TERM_HEIGHT)
-			s.is_shrunk = false
-		end
-		local old_buf = s.buf
-		vim.cmd("enew!")
-		if old_buf and vim.api.nvim_buf_is_valid(old_buf) then
-			pcall(vim.api.nvim_buf_delete, old_buf, { force = true })
-		end
-		start_job()
-		return
-	end
-
-	s.win, s.buf, s.is_shrunk = nil, nil, false
-	vim.cmd.vnew()
-	s.win = vim.api.nvim_get_current_win()
-	vim.cmd.wincmd("J")
-	vim.api.nvim_win_set_height(0, RUN_TERM_HEIGHT)
-	start_job()
-end
-
 local miniclue = require("mini.clue")
+
 miniclue.setup({
 	triggers = {
 		{ mode = { "n", "x" }, keys = "<Leader>" },
@@ -114,17 +47,6 @@ set("n", "<leader>fg", function() picker.grep() end, { desc = "Live grep" })
 set("n", "<leader>fb", function() picker.buffers() end, { desc = "Buffers" })
 set("n", "<leader>fd", function() picker.pickers() end, { desc = "All pickers" })
 set("n", "<leader>?", function() picker.keymaps() end, { desc = "Keymaps" })
-
--- Tmux
-set("", "<C-S-h>", '<cmd>lua require("tmux").resize_to("left", step)<cr>')
-set("", "<C-S-j>", '<cmd>lua require("tmux").resize_to("bottom", step)<cr>')
-set("", "<C-S-k>", '<cmd>lua require("tmux").resize_to("top", step)<cr>')
-set("", "<C-S-l>", '<cmd>lua require("tmux").resize_to("right", step)<cr>')
-
-set("", "<C-M-S-h>", '<cmd>lua require("tmux").swap_to("left")<cr>')
-set("", "<C-M-S-j>", '<cmd>lua require("tmux").swap_to("bottom")<cr>')
-set("", "<C-M-S-k>", '<cmd>lua require("tmux").swap_to("top")<cr>')
-set("", "<C-M-S-l>", '<cmd>lua require("tmux").swap_to("right")<cr>')
 
 -- Unbinds
 set("", "<C- >", function() end)
@@ -187,22 +109,6 @@ set("n", "<Leader>eQ", explore_locations, { desc = "Location list" })
 
 vim.keymap.set("t", "<Esc>", "<C-\\><C-n>", { noremap = true, silent = true })
 -- vim.keymap.del("n", "C-i", { silent = true }) Tab is sending C-i
-
-set("n", "<Leader>rll", function()
-	run_in_terminal("love .", true)
-end, { desc = "Run LÖVE with terminal attached" })
-
-for i = 1, 6 do
-	set("n", "<Leader>rl"..i, function()
-		run_in_terminal("love . slot_"..i, true)
-	end, { desc = "Run LÖVE with terminal attached" })
-end
-
-for i = 1, 6 do
-	set("n", "<Leader>rle"..i, function()
-		run_in_terminal("love editor_help slot_"..i, true)
-	end, { desc = "Run LÖVE help editor with terminal attached" })
-end
 
 vim.api.nvim_set_keymap("n", "<leader>tn", ":tabnew<CR>", { desc = "Create new tab", noremap = true, silent = true })
 vim.api.nvim_set_keymap(
