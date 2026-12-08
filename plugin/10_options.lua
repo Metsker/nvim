@@ -8,7 +8,7 @@ vim.o.mousescroll = "ver:2,hor:6"
 vim.o.wrap = true
 vim.o.autoread = true
 vim.o.spell = true
-vim.o.spelllang = "en_us"
+vim.o.spelllang = "en_us,ru"
 
 vim.o.clipboard = "unnamedplus"
 vim.o.confirm = true
