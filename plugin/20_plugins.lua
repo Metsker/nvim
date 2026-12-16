@@ -29,6 +29,9 @@ add({
 	gh("nvim-mini/mini.jump"),
 
 	gh("lewis6991/gitsigns.nvim"),
+	gh("zk-org/zk-nvim"),
+	gh("MeanderingProgrammer/render-markdown.nvim"),
+	gh("HakonHarnes/img-clip.nvim"),
 })
 
 local ts_parsers = {
@@ -53,6 +56,7 @@ local ts_parsers = {
 	"css",
 	"html",
 	"markdown",
+	"markdown_inline",
 }
 require("nvim-treesitter").install(ts_parsers)
 
@@ -294,5 +298,38 @@ require("conform").setup({
 	formatters_by_ft = {
 		lua = { "stylua" },
 		nix = { "nixpkgs_fmt" },
+	},
+})
+
+require("render-markdown").setup({})
+
+require("zk").setup({
+	picker = "snacks_filename",
+	lsp = {
+		config = {
+			name = "zk",
+			cmd = { "zk", "lsp" },
+			filetypes = { "markdown" },
+		},
+		auto_attach = {
+			enabled = true,
+		},
+	},
+})
+
+require("img-clip").setup({
+	default = {
+		prompt_for_file_name = false,
+	},
+	dirs = {
+		[vim.env.ZK_NOTEBOOK_DIR] = {
+			dir_path = "attachments",
+			relative_to_current_file = true,
+			template = "![[$FILE_PATH]]",
+			url_encode_path = false,
+			insert_mode_after_paste = false,
+			copy_images = true,
+			download_images = true,
+		},
 	},
 })

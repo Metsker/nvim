@@ -28,6 +28,7 @@ miniclue.setup({
 		{ mode = { "n" }, keys = "<Leader>e", desc = "+Edit/Explore" },
 		{ mode = { "n" }, keys = "<Leader>r", desc = "+Run" },
 		{ mode = { "n" }, keys = "<Leader>t", desc = "+Tabs" },
+		{ mode = { "n", "x" }, keys = "<Leader>n", desc = "+Notes" },
 	},
 	window = {
 		delay = 500,
@@ -124,3 +125,55 @@ vim.api.nvim_set_keymap(
 
 vim.api.nvim_set_keymap("n", "<leader>tl", ":tabnext<CR>", { desc = "Select next tab" })
 vim.api.nvim_set_keymap("n", "<leader>th", ":tabprevious<CR>", { desc = "Select previous tab" })
+
+-- Notes (zk + WebDAV sync)
+set("n", "<Leader>nn", function()
+	vim.ui.input({ prompt = "Note title: " }, function(title)
+		if title and title ~= "" then
+			require("zk.commands").get("ZkNew")({ title = title })
+		end
+	end)
+end, { desc = "New note" })
+set("n", "<Leader>nd", "<Cmd>ZkNew { dir = 'brain/Journal', group = 'daily' }<CR>", { desc = "Daily note" })
+set("n", "<Leader>nf", "<Cmd>ZkNotes { sort = { 'modified' } }<CR>", { desc = "Find notes" })
+set("n", "<Leader>ng", function()
+	picker.grep({ cwd = vim.env.ZK_NOTEBOOK_DIR or vim.fn.expand("~/notes") })
+end, { desc = "Grep notes" })
+set("n", "<Leader>nt", "<Cmd>ZkTags<CR>", { desc = "Find by tags" })
+set("n", "<Leader>nb", "<Cmd>ZkBacklinks<CR>", { desc = "Backlinks" })
+set("n", "<Leader>nl", "<Cmd>ZkLinks<CR>", { desc = "Links" })
+set("n", "<Leader>ni", "<Cmd>ZkInsertLink<CR>", { desc = "Insert link" })
+set("x", "<Leader>ni", ":'<,'>ZkInsertLinkAtSelection<CR>", { desc = "Insert link at selection" })
+set("n", "<Leader>np", "<Cmd>PasteImage<CR>", { desc = "Paste image" })
+local last_notes_sync = 0
+local function sync_notes(silent)
+	if not silent then
+		vim.notify("Syncing notes...", vim.log.levels.INFO)
+	end
+	last_notes_sync = os.time()
+	vim.system({ "notes-sync" }, { text = true }, function(res)
+		vim.schedule(function()
+			if res.code == 0 then
+				vim.cmd("checktime")
+				if not silent then
+					vim.notify("Notes synced", vim.log.levels.INFO)
+				end
+			elseif not silent then
+				vim.notify("Notes sync failed:\n" .. (res.stderr or ""), vim.log.levels.ERROR)
+			end
+		end)
+	end)
+end
+
+set("n", "<Leader>ns", function() sync_notes(false) end, { desc = "Sync notes" })
+
+-- Pull remote edits quietly when opening a note (throttled to once per minute).
+vim.api.nvim_create_autocmd("BufEnter", {
+	group = vim.api.nvim_create_augroup("notes_auto_pull", { clear = true }),
+	pattern = (vim.env.ZK_NOTEBOOK_DIR or vim.fn.expand("~/notes")) .. "/**/*.md",
+	callback = function()
+		if os.time() - last_notes_sync > 60 and vim.fn.executable("notes-sync") == 1 then
+			sync_notes(true)
+		end
+	end,
+})
