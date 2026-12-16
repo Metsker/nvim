@@ -98,6 +98,10 @@ end
 
 set("n", "<Leader>ef", function()
 	local path = vim.api.nvim_buf_get_name(0)
+	if path ~= "" and not vim.uv.fs_stat(path) then
+		local dir = vim.fs.dirname(path)
+		path = vim.uv.fs_stat(dir) and dir or ""
+	end
 	require("mini.files").open(path ~= "" and path or nil, true)
 end, { desc = "Explore files" })
 set("n", "<Leader>ei", "<Cmd>edit $MYVIMRC<CR>", { desc = "init.lua" })

@@ -90,7 +90,15 @@ require("snacks").setup({
 	statuscolumn = { enabled = true },
 	indent = { enabled = true },
 	quickfile = { enabled = true },
-	image = { enabled = true },
+	image = {
+		enabled = true,
+		convert = {
+			magick = {
+				-- Normalize DPI so JPEGs with bogus density metadata don't shrink to 1 cell.
+				default = { "{src}[0]", "-scale", "1920x1080>", "-units", "PixelsPerInch", "-density", "96" },
+			},
+		},
+	},
 	picker = {
 		enabled = true,
 		win = {
@@ -105,7 +113,16 @@ require("snacks").setup({
 })
 
 require("mini.icons").setup()
+
+local show_dotfiles = false
+local filter_dotfiles = function(fs_entry)
+	return show_dotfiles or not vim.startswith(fs_entry.name, ".")
+end
+
 require("mini.files").setup({
+	content = {
+		filter = filter_dotfiles,
+	},
 	windows = {
 		preview = true,
 		width_focus = 30,
@@ -128,17 +145,96 @@ vim.api.nvim_create_autocmd("User", {
 		local buf = args.data.buf_id
 		vim.keymap.set("n", "<CR>", function()
 			MiniFiles.go_in({ close_on_file = true })
-		end, { buffer = buf })
+		end, { buf = buf })
 		vim.keymap.set("n", "q", function()
 			MiniFiles.close()
-		end, { buffer = buf })
+		end, { buf = buf })
+		vim.keymap.set("n", "g.", function()
+			show_dotfiles = not show_dotfiles
+			MiniFiles.refresh({ content = { filter = filter_dotfiles } })
+		end, { buf = buf, desc = "Toggle hidden files" })
 
 		vim.keymap.set("n", "j", function() local last = vim.fn.line("$")
 			vim.cmd(vim.fn.line(".") == last and "normal! gg" or "normal! j")
-		end, { buffer = buf })
+		end, { buf = buf })
 		vim.keymap.set("n", "k", function()
 			vim.cmd(vim.fn.line(".") == 1 and "normal! G" or "normal! k")
-		end, { buffer = buf })
+		end, { buf = buf })
+	end,
+})
+
+vim.api.nvim_create_autocmd("User", {
+	pattern = "MiniFilesActionDelete",
+	callback = function(args)
+		local deleted = vim.fs.normalize(args.data.from)
+		require("snacks").bufdelete.delete({
+			force = true,
+			wipe = true,
+			filter = function(buf)
+				local name = vim.fs.normalize(vim.api.nvim_buf_get_name(buf))
+				return name == deleted or vim.startswith(name, deleted .. "/")
+			end,
+		})
+	end,
+})
+
+local minifiles_img = {}
+vim.api.nvim_create_autocmd("User", {
+	pattern = "MiniFilesWindowUpdate",
+	callback = function(args)
+		local buf, win = args.data.buf_id, args.data.win_id
+		local path = vim.api.nvim_buf_get_name(buf):match("^minifiles://%d+/(.+)$")
+		local stat = path and vim.uv.fs_stat(path)
+		if not (stat and stat.type == "file" and stat.size > 0 and Snacks.image.supports_file(path)) then
+			return
+		end
+		local max_h = math.max(1, vim.o.lines - 4)
+		local existing = minifiles_img[buf]
+		if existing then
+			if existing ~= true then
+				local loc = existing._state and existing._state.loc
+				if loc then
+					vim.api.nvim_win_set_height(win, math.min(loc.height, max_h))
+				end
+				existing:show()
+			end
+			return
+		end
+		minifiles_img[buf] = true
+		Snacks.image.terminal.detect(function()
+			if not (vim.api.nvim_buf_is_valid(buf) and Snacks.image.supports(path)) then
+				minifiles_img[buf] = nil
+				return
+			end
+			vim.bo[buf].modifiable = true
+			vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "" })
+			vim.bo[buf].modifiable = false
+			minifiles_img[buf] = Snacks.image.placement.new(buf, path, {
+				conceal = true,
+				auto_resize = true,
+				on_update_pre = function(pl)
+					pl.opts.height = math.max(1, vim.o.lines - 4)
+				end,
+				on_update = function(pl)
+					local loc = pl._state and pl._state.loc
+					if not loc then
+						return
+					end
+					local h = math.min(loc.height, math.max(1, vim.o.lines - 4))
+					for _, w in ipairs(pl:wins()) do
+						if vim.api.nvim_win_is_valid(w) and vim.api.nvim_win_get_height(w) ~= h then
+							vim.api.nvim_win_set_height(w, h)
+						end
+					end
+				end,
+			})
+		end)
+	end,
+})
+vim.api.nvim_create_autocmd("User", {
+	pattern = "MiniFilesExplorerClose",
+	callback = function()
+		minifiles_img = {}
 	end,
 })
 
