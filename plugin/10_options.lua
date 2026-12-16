@@ -72,7 +72,7 @@ vim.lsp.enable({ "lua_ls", "rust_analyzer", "nil_ls", "luau_lsp" })
 -- Autocommands
 vim.api.nvim_create_autocmd("TextYankPost", {
 	callback = function()
-		vim.highlight.on_yank({
+		vim.hl.hl_op({
 			higroup = "IncSearch",
 			timeout = 150,
 			on_visual = true,
