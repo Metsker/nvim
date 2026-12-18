@@ -139,7 +139,41 @@ set("n", "<Leader>nf", "<Cmd>ZkNotes { sort = { 'modified' } }<CR>", { desc = "F
 set("n", "<Leader>ng", function()
 	picker.grep({ cwd = vim.env.ZK_NOTEBOOK_DIR or vim.fn.expand("~/notes") })
 end, { desc = "Grep notes" })
-set("n", "<Leader>nt", "<Cmd>ZkTags<CR>", { desc = "Find by tags" })
+local function toggle_task_line(line)
+	local indent, state, rest = line:match("^(%s*)%- %[(.)%]( .*)$")
+	if not indent then
+		indent, state = line:match("^(%s*)%- %[(.)%]$")
+		rest = ""
+	end
+	if indent then
+		local next_state = state == " " and "x" or " "
+		return indent .. "- [" .. next_state .. "]" .. rest
+	end
+	local bullet_indent, bullet_rest = line:match("^(%s*)%- (.*)$")
+	if bullet_indent then
+		return bullet_indent .. "- [ ] " .. bullet_rest
+	end
+	local lead, body = line:match("^(%s*)(.*)$")
+	return lead .. "- [ ] " .. body
+end
+
+local function toggle_task(motion_type)
+	if motion_type == nil then
+		vim.o.operatorfunc = toggle_task
+		return vim.fn.mode():match("[vV\22]") and "g@" or "g@_"
+	end
+
+	local start_row = vim.fn.line("'[")
+	local end_row = vim.fn.line("']")
+	local lines = vim.api.nvim_buf_get_lines(0, start_row - 1, end_row, false)
+	for i, line in ipairs(lines) do
+		lines[i] = toggle_task_line(line)
+	end
+	vim.api.nvim_buf_set_lines(0, start_row - 1, end_row, false, lines)
+end
+
+set({ "n", "x" }, "<Leader>nt", toggle_task, { expr = true, desc = "Toggle task" })
+set("n", "<Leader>nT", "<Cmd>ZkTags<CR>", { desc = "Find by tags" })
 set("n", "<Leader>nb", "<Cmd>ZkBacklinks<CR>", { desc = "Backlinks" })
 set("n", "<Leader>nl", "<Cmd>ZkLinks<CR>", { desc = "Links" })
 set("n", "<Leader>ni", "<Cmd>ZkInsertLink<CR>", { desc = "Insert link" })
