@@ -42,12 +42,24 @@ miniclue.setup({
 -- Files
 set("n", "<C-s>", ":w<CR>")
 local picker = require("snacks").picker
-set("n", "<leader><leader>", function() picker.smart() end, { desc = "Smart picker" })
-set("n", "<leader>ff", function() picker.files() end, { desc = "Find files" })
-set("n", "<leader>fg", function() picker.grep() end, { desc = "Live grep" })
-set("n", "<leader>fb", function() picker.buffers() end, { desc = "Buffers" })
-set("n", "<leader>fd", function() picker.pickers() end, { desc = "All pickers" })
-set("n", "<leader>?", function() picker.keymaps() end, { desc = "Keymaps" })
+set("n", "<leader><leader>", function()
+	picker.smart()
+end, { desc = "Smart picker" })
+set("n", "<leader>ff", function()
+	picker.files()
+end, { desc = "Find files" })
+set("n", "<leader>fg", function()
+	picker.grep()
+end, { desc = "Live grep" })
+set("n", "<leader>fb", function()
+	picker.buffers()
+end, { desc = "Buffers" })
+set("n", "<leader>fd", function()
+	picker.pickers()
+end, { desc = "All pickers" })
+set("n", "<leader>?", function()
+	picker.keymaps()
+end, { desc = "Keymaps" })
 
 -- Unbinds
 set("", "<C- >", function() end)
@@ -126,7 +138,7 @@ vim.api.nvim_set_keymap(
 vim.api.nvim_set_keymap("n", "<leader>tl", ":tabnext<CR>", { desc = "Select next tab" })
 vim.api.nvim_set_keymap("n", "<leader>th", ":tabprevious<CR>", { desc = "Select previous tab" })
 
--- Notes (zk + WebDAV sync)
+-- Notes (zk + sync)
 set("n", "<Leader>nn", function()
 	vim.ui.input({ prompt = "Note title: " }, function(title)
 		if title and title ~= "" then
@@ -134,7 +146,9 @@ set("n", "<Leader>nn", function()
 		end
 	end)
 end, { desc = "New note" })
-set("n", "<Leader>nd", "<Cmd>ZkNew { dir = 'brain/Journal', group = 'daily' }<CR>", { desc = "Daily note" })
+set("n", "<Leader>nd", function()
+	require("zk.commands").get("ZkNew")({ dir = vim.env.ZK_JOURNAL_DIR or "Journal", group = "daily" })
+end, { desc = "Daily note" })
 set("n", "<Leader>nf", "<Cmd>ZkNotes { sort = { 'modified' } }<CR>", { desc = "Find notes" })
 set("n", "<Leader>ng", function()
 	picker.grep({ cwd = vim.env.ZK_NOTEBOOK_DIR or vim.fn.expand("~/notes") })
@@ -199,7 +213,9 @@ local function sync_notes(silent)
 	end)
 end
 
-set("n", "<Leader>ns", function() sync_notes(false) end, { desc = "Sync notes" })
+set("n", "<Leader>ns", function()
+	sync_notes(false)
+end, { desc = "Sync notes" })
 
 -- Pull remote edits quietly when opening a note (throttled to once per minute).
 vim.api.nvim_create_autocmd("BufEnter", {
