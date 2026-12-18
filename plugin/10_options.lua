@@ -67,7 +67,7 @@ local diagnostic_opts = {
 vim.diagnostic.config(diagnostic_opts)
 
 -- LSP (per-server settings live in lsp/)
-vim.lsp.enable({ "lua_ls", "rust_analyzer", "nil_ls", "luau_lsp" })
+vim.lsp.enable({ "lua_ls", "rust_analyzer", "nixd", "luau_lsp" })
 
 -- Autocommands
 vim.api.nvim_create_autocmd("TextYankPost", {
