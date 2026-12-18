@@ -25,6 +25,7 @@ add({
 	gh("nvim-mini/mini.surround"),
 	gh("nvim-mini/mini.move"),
 	gh("nvim-mini/mini.ai"),
+	gh("nvim-mini/mini.extra"),
 	gh("nvim-mini/mini.clue"),
 	gh("nvim-mini/mini.jump"),
 
@@ -250,16 +251,12 @@ require("mini.operators").setup()
 require("mini.surround").setup()
 require("mini.move").setup()
 require("mini.jump").setup()
+local extra = require("mini.extra")
+extra.setup()
 require("mini.ai").setup({
 	custom_textobjects = {
-		B = function()
-			local from = { line = 1, col = 1 }
-			local to = {
-				line = vim.fn.line("$"),
-				col = math.max(vim.fn.getline("$"):len(), 1),
-			}
-			return { from = from, to = to }
-		end,
+		B = extra.gen_ai_spec.buffer(),
+		L = extra.gen_ai_spec.line(),
 	},
 })
 
