@@ -96,6 +96,10 @@ require("snacks").setup({
 	quickfile = { enabled = true },
 	image = {
 		enabled = true,
+		doc = {
+			inline = false,
+			float = true,
+		},
 		convert = {
 			magick = {
 				-- Normalize DPI so JPEGs with bogus density metadata don't shrink to 1 cell.
