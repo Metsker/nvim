@@ -187,66 +187,6 @@ vim.api.nvim_create_autocmd("User", {
 	end,
 })
 
-local minifiles_img = {}
-vim.api.nvim_create_autocmd("User", {
-	pattern = "MiniFilesWindowUpdate",
-	callback = function(args)
-		local buf, win = args.data.buf_id, args.data.win_id
-		local path = vim.api.nvim_buf_get_name(buf):match("^minifiles://%d+/(.+)$")
-		local stat = path and vim.uv.fs_stat(path)
-		if not (stat and stat.type == "file" and stat.size > 0 and Snacks.image.supports_file(path)) then
-			return
-		end
-		local max_h = math.max(1, vim.o.lines - 4)
-		local existing = minifiles_img[buf]
-		if existing then
-			if existing ~= true then
-				local loc = existing._state and existing._state.loc
-				if loc then
-					vim.api.nvim_win_set_height(win, math.min(loc.height, max_h))
-				end
-				existing:show()
-			end
-			return
-		end
-		minifiles_img[buf] = true
-		Snacks.image.terminal.detect(function()
-			if not (vim.api.nvim_buf_is_valid(buf) and Snacks.image.supports(path)) then
-				minifiles_img[buf] = nil
-				return
-			end
-			vim.bo[buf].modifiable = true
-			vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "" })
-			vim.bo[buf].modifiable = false
-			minifiles_img[buf] = Snacks.image.placement.new(buf, path, {
-				conceal = true,
-				auto_resize = true,
-				on_update_pre = function(pl)
-					pl.opts.height = math.max(1, vim.o.lines - 4)
-				end,
-				on_update = function(pl)
-					local loc = pl._state and pl._state.loc
-					if not loc then
-						return
-					end
-					local h = math.min(loc.height, math.max(1, vim.o.lines - 4))
-					for _, w in ipairs(pl:wins()) do
-						if vim.api.nvim_win_is_valid(w) and vim.api.nvim_win_get_height(w) ~= h then
-							vim.api.nvim_win_set_height(w, h)
-						end
-					end
-				end,
-			})
-		end)
-	end,
-})
-vim.api.nvim_create_autocmd("User", {
-	pattern = "MiniFilesExplorerClose",
-	callback = function()
-		minifiles_img = {}
-	end,
-})
-
 require("mini.operators").setup()
 require("mini.surround").setup()
 require("mini.move").setup()
