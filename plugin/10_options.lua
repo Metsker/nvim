@@ -27,7 +27,7 @@ vim.o.splitkeep = "screen"
 vim.o.splitright = true
 vim.o.virtualedit = "block"
 vim.o.cursorline = true
-vim.o.cursorlineopt = "number"
+vim.o.cursorlineopt = "both"
 
 vim.o.autoindent = true
 vim.o.smartindent = true
