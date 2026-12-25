@@ -19,6 +19,7 @@ if not base16._transparent_bg_wrapped then
 			vim.api.nvim_set_hl(0, "LineNr", { fg = c.base03 })
 			vim.api.nvim_set_hl(0, "CursorLineNr", { fg = c.base05, bg = c.base01, bold = true })
 		end
+		vim.api.nvim_exec_autocmds("User", { pattern = "Base16Applied", modeline = false })
 	end
 end
 

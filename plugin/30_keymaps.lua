@@ -71,6 +71,9 @@ set({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, desc = "Down 
 set({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, desc = "Up (display line)" })
 
 set("n", "<Leader>h", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
+set("n", "<Leader>z", function()
+	require("snacks").zen()
+end, { desc = "Reading mode (zen)" })
 set({ "n", "x", "o" }, "mi", function()
 	require("flash").treesitter({
 		actions = {

@@ -95,6 +95,23 @@ require("snacks").setup({
 	statuscolumn = { enabled = true },
 	indent = { enabled = true },
 	quickfile = { enabled = true },
+	zen = {
+		toggles = {
+			dim = true,
+			git_signs = false,
+			indent = false,
+		},
+		win = {
+			width = 86,
+			wo = {
+				number = false,
+				relativenumber = false,
+				signcolumn = "no",
+				foldcolumn = "0",
+				statuscolumn = "",
+			},
+		},
+	},
 	image = {
 		enabled = true,
 		doc = {
@@ -163,7 +180,8 @@ vim.api.nvim_create_autocmd("User", {
 			MiniFiles.refresh({ content = { filter = filter_dotfiles } })
 		end, { buf = buf, desc = "Toggle hidden files" })
 
-		vim.keymap.set("n", "j", function() local last = vim.fn.line("$")
+		vim.keymap.set("n", "j", function()
+			local last = vim.fn.line("$")
 			vim.cmd(vim.fn.line(".") == last and "normal! gg" or "normal! j")
 		end, { buf = buf })
 		vim.keymap.set("n", "k", function()
